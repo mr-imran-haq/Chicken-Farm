@@ -1,0 +1,8 @@
+# Private & local files: never push these to GitHub
+config.js
+setup.sql
+.env
+*.local
+
+# Build output (keep ignored if deploy.yml builds it; remove if deploying .dist from Git)
+.dist
