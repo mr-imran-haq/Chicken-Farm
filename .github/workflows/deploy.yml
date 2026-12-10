@@ -1,18 +1,48 @@
 
+name: Deploy website to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - uses: actions/checkout@v4
+
       - name: Create config.js from repository secrets
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
         run: |
-          node -e "
+          node <<'NODE'
           const fs = require('fs');
+
           const url = (process.env.SUPABASE_URL || '')
             .trim()
             .replace(/\/+$/, '')
             .replace(/\/rest\/v1$/, '');
 
-          if (!url || !process.env.SUPABASE_ANON_KEY) {
+          const key = process.env.SUPABASE_ANON_KEY;
+
+          if (!url || !key) {
             throw new Error('Supabase URL or Publishable Key is missing');
           }
 
@@ -20,10 +50,25 @@
             'config.js',
             'window.FARM_CONFIG=' + JSON.stringify({
               URL: url,
-              KEY: process.env.SUPABASE_ANON_KEY,
+              KEY: key,
               GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || ''
             }) + ';'
           );
 
           console.log('Supabase URL:', url);
-          "
+          console.log('Config created successfully.');
+          NODE
+
+      - name: Collect the files to publish
+        run: |
+          mkdir -p _site
+          cp index.html config.js _site/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
