@@ -470,14 +470,17 @@ If admin were just "an account with this email", someone could register that ema
 
 <br>
 
-## 📄 License
+## License & Copyright
 
-Released under the [MIT License](LICENSE).
+Copyright © 2026 Md. Imranul Haque.
 
-<div align="center">
-<br>
+All Rights Reserved.
 
-**Built for a real family farm by [@mr-imran-haq](https://github.com/mr-imran-haq)**
+This project is proprietary software.
+Unauthorized copying, modification, redistribution,
+or commercial use is prohibited.
+
+GitHub: https://github.com/mr-imran-haq
 
 If you found this interesting, a ⭐ would be appreciated!
 
